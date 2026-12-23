@@ -246,7 +246,7 @@ export default async function plugin(bb: BbPluginApi) {
     browserTools: {
       type: "boolean",
       label: "Browser tools",
-      description: "Expose typed Chrome, Edge, and Electron page tools (get_browser_state, browser_click, browser_type, ...).",
+      description: "Expose typed Chrome, Edge, and Electron page tools (get_browser_state, browser_prepare, browser_cdp).",
       default: true,
     },
     clipboardTools: {

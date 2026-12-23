@@ -260,7 +260,7 @@ describe("cua host entry", () => {
     expect(failed.isError).toBe(true);
 
     expect(spawnMcp).toHaveBeenCalledTimes(1);
-    expect(spawnMcp).toHaveBeenCalledWith("/Users/test/.local/bin/cua-driver", ["mcp"]);
+    expect(spawnMcp).toHaveBeenCalledWith("/Users/test/.local/bin/cua-driver", ["mcp", "--legacy-mcp"]);
     expect(server.calls).toEqual([
       { name: "click", arguments: { pid: 1, session: "bb-thr_1" } },
       { name: "list_apps", arguments: {} },
@@ -324,8 +324,8 @@ describe("cua host entry", () => {
     );
     expect(daemonCommand.current).toContain("serve --grant existing-profile");
     expect(spawnMcp).toHaveBeenCalledTimes(2);
-    expect(spawnMcp).toHaveBeenNthCalledWith(1, "/Users/test/.local/bin/cua-driver", ["mcp"]);
-    expect(spawnMcp).toHaveBeenNthCalledWith(2, "/Users/test/.local/bin/cua-driver", ["mcp"]);
+    expect(spawnMcp).toHaveBeenNthCalledWith(1, "/Users/test/.local/bin/cua-driver", ["mcp", "--legacy-mcp"]);
+    expect(spawnMcp).toHaveBeenNthCalledWith(2, "/Users/test/.local/bin/cua-driver", ["mcp", "--legacy-mcp"]);
     await harness.experimental_dispose();
   });
 
