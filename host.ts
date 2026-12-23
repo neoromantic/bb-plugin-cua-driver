@@ -20,7 +20,7 @@ import {
 } from "./src/contract.js";
 import { McpStdioClient, type McpChild, type McpContentPart } from "./src/mcp-client.js";
 
-export const PLUGIN_VERSION = "0.3.0";
+export const PLUGIN_VERSION = "0.3.1";
 const BINARY_CACHE_MS = 60_000;
 const PROBE_TIMEOUT_MS = 8_000;
 const GRANT_TIMEOUT_MS = 120_000;
@@ -556,8 +556,10 @@ export function createCuaHostEntry(deps: HostDependencies) {
           void context.experimental_emitSignal("connectionChanged", { connected, reason });
         };
         const active = await connect(context, input.grants);
-        const args: Record<string, unknown> = { ...input.arguments };
-        if (input.session !== undefined && acceptsSession(input.name) && !("session" in args)) {
+        // Threads share this connection, so a session named in the arguments
+        // could be another thread's. Only the calling thread's label is sent.
+        const { session: _ignored, ...args } = input.arguments;
+        if (input.session !== undefined && acceptsSession(input.name)) {
           args.session = input.session;
         }
         const result = await active.callTool(input.name, args, context.signal);

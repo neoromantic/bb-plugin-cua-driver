@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.1
+
+- `cua_call` and `bb cua call` ignore a `session` argument. It could name, and
+  end, another thread's session; every call now runs in the caller's own.
+- Ended sessions and missing macOS permissions are recognized by Cua Driver's
+  refusal code instead of words in the message. A script that already ran is
+  never repeated, and a closed window no longer asks for macOS permissions.
+
 ## 0.3.0
 
 Requires Cua Driver 0.85, which replaced its typed browser tools.

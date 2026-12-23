@@ -221,16 +221,13 @@ export function requestsExistingProfile(tool: string, args: Readonly<Record<stri
   return typeof strategy === "object" && strategy !== null && (strategy as { kind?: unknown }).kind === "existing_profile";
 }
 
-/** Cua Driver ends a session with its transport; reusing the label is then refused. */
-export function isEndedSessionFailure(result: ToolCallResult): boolean {
-  return result.isError && /session '[^']*' has ended/i.test(toolResultText(result));
-}
-
-function isPermissionFailure(result: ToolCallResult): boolean {
-  if (!result.isError) return false;
-  return /permissions?_pending|permissions? (?:required|denied)|accessibility|screen[_ -]?recording|direct[_ -]?capture/i.test(
-    toolResultText(result),
-  );
+/**
+ * The code of a call Cua Driver refused before starting it. A failure inside a
+ * tool or script that already ran has no `refusal`, whatever its text says.
+ */
+function refusalCode(result: ToolCallResult): unknown {
+  if (!result.isError) return undefined;
+  return (result.structured as { refusal?: { code?: unknown } } | undefined)?.refusal?.code;
 }
 
 export default async function plugin(bb: BbPluginApi) {
@@ -460,7 +457,7 @@ export default async function plugin(bb: BbPluginApi) {
       );
     if (options.threadId === undefined) return send(undefined);
     const result = await send(sessionFor(options.threadId, hostId));
-    if (!isEndedSessionFailure(result)) return result;
+    if (refusalCode(result) !== "session_ended") return result;
     // The driver ended this thread's session (for example after an idle
     // disconnect); a fresh label starts a new one. Retry exactly once.
     activeSessions.delete(options.threadId);
@@ -494,7 +491,7 @@ export default async function plugin(bb: BbPluginApi) {
     if (guidance !== null) return failure(guidance);
 
     const result = await callDriver(hostId, name, args, options);
-    if (!isPermissionFailure(result)) return result;
+    if (refusalCode(result) !== "permissions_pending") return result;
 
     const refreshed = await refreshStatus(hostId, true, options.signal).catch(() => status);
     const recovery =
@@ -855,7 +852,7 @@ export default async function plugin(bb: BbPluginApi) {
     void host
       .call(
         "callTool",
-        { name: "end_session", arguments: { session: active.label }, grants: grants() },
+        { name: "end_session", arguments: {}, session: active.label, grants: grants() },
         { hostId: active.hostId },
       )
       .catch((error: unknown) => bb.log.debug(`end_session for ${threadId} failed: ${errorMessage(error)}`));

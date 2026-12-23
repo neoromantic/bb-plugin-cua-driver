@@ -96,13 +96,14 @@ cua_browser_cdp {target_id, tab_id, method:"Runtime.evaluate",
 
 - `cua_status` reports install, version, service, and macOS permissions for
   this thread's machine. Run it once when a tool reports the driver is not
-  installed or refuses with `permission_required`.
+  installed or refuses with `permissions_pending`.
 - `No cached AX state` or `stale_element_token`: re-snapshot, then act.
 - `ambiguous_window_target`: pass an explicit `window_id`.
 - `AXPress returned -25204` right after launching an app: the app is still
   busy; re-snapshot and retry once.
 - Sessions are managed for you: every call in this thread shares one Cua
-  session, renewed automatically if the driver ended it.
+  session, renewed automatically if the driver ended it. A `session` argument
+  is ignored.
 - Long tail tools (recording, cursor themes, sessions, `page`) are reachable
   through `cua_call {tool, arguments}`; read the schema with `cua_describe`.
 
