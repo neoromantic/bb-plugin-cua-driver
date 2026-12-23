@@ -279,6 +279,22 @@ describe("cua host entry", () => {
     await harness.experimental_dispose();
   });
 
+  it("replaces a session named in the arguments with the calling thread's own", async () => {
+    const server = fakeMcpServer([
+      { name: "end_session", inputSchema: { type: "object", properties: { session: { type: "string" } } } },
+    ]);
+    const { entry } = deps({ server });
+    const harness = experimental_createHostEntryHarness(entry);
+    const call = { name: "end_session", arguments: { session: "bb-thr_2" }, grants: [] };
+    await harness.experimental_call("callTool", { ...call, session: "bb-thr_1" });
+    await harness.experimental_call("callTool", call);
+    expect(server.calls).toEqual([
+      { name: "end_session", arguments: { session: "bb-thr_1" } },
+      { name: "end_session", arguments: {} },
+    ]);
+    await harness.experimental_dispose();
+  });
+
   it("runs the official installer from a temp script, streams output, and re-resolves the binary", async () => {
     const { entry, written, processes, installedRef } = deps({ installed: false });
     const harness = experimental_createHostEntryHarness(entry);

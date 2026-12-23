@@ -90,8 +90,9 @@ passthrough is off so agents can always diagnose.
 
 Names are `cua_<upstream>` for typed tools. Parameter names are identical to
 upstream so agents can move between typed tools and `cua_call`. The `session`
-parameter is never exposed; the server injects the thread label and the host
-only forwards it to tools whose live schema declares `session`.
+parameter is never exposed, and one passed through `cua_call` or `bb cua call`
+is dropped; the server injects the thread label and the host only forwards it to
+tools whose live schema declares `session`.
 
 Result mapping: MCP `text` → text, `image` → image (base64 + mime), other →
 JSON text, `structuredContent` → `structuredContent:\n<json>` text capped at

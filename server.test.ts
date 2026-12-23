@@ -219,7 +219,7 @@ describe("cua-driver server", () => {
       toolResult: {
         content: [{ type: "text", text: "permissions_pending: Screen Recording permission is still pending" }],
         isError: true,
-        structured: { exit_code: 75 },
+        structured: { status: "refused", refusal: { code: "permissions_pending" } },
       },
     });
 
@@ -229,6 +229,31 @@ describe("cua-driver server", () => {
     expect(result.content[0]?.text).toMatch(/Driver detail:.*permissions_pending/);
     expect(hostCalls.some((call) => call.method === "callTool")).toBe(true);
     expect(hostCalls.filter((call) => call.method === "status")).toHaveLength(2);
+  });
+
+  it("does not ask for macOS permissions when a window is gone", async () => {
+    const gone: ToolCallResult = {
+      content: [{ type: "text", text: "window_id 9 is not a live window. Refusing to return another window's accessibility tree." }],
+      isError: true,
+      structured: { code: "window_id_not_found", window_id: 9 },
+    };
+    const { harness } = await load({ toolResult: gone });
+    const result = await harness.behavior.callAgentTool("cua_get_window_state", { pid: 4, window_id: 9 });
+    expect(result).toEqual(gone);
+  });
+
+  it("never repeats a script that failed with an ended-session message of its own", async () => {
+    const failed: ToolCallResult = {
+      content: [{ type: "text", text: "run_script: ERROR (exception) at line 1: Error: session 'demo' has ended" }],
+      isError: true,
+      structured: { code: "tool_invocation_failed", ok: false, driver_calls: 1 },
+    };
+    const { harness, hostCalls } = await load({ toolResults: [failed] });
+    const result = structured(
+      await harness.behavior.callAgentTool("cua_call", { tool: "run_script", arguments: { script: "submit()" } }),
+    );
+    expect(result.isError).toBe(true);
+    expect(hostCalls.filter((entry) => entry.method === "callTool")).toHaveLength(1);
   });
 
   it("forwards upstream arguments untouched but keeps the session plugin-owned", async () => {
@@ -252,8 +277,9 @@ describe("cua-driver server", () => {
 
   it("retries once with a fresh session after Cua Driver ended the old one", async () => {
     const ended: ToolCallResult = {
-      content: [{ type: "text", text: "session 'bb-thr' has ended; tool call 'click' was rejected." }],
+      content: [{ type: "text", text: "session 'bb-thr' has ended; call start_session to start it again" }],
       isError: true,
+      structured: { status: "refused", refusal: { code: "session_ended" } },
     };
     const { harness, hostCalls } = await load({ toolResults: [ended] });
     const result = await harness.behavior.callAgentTool("cua_click", { pid: 4, element_token: "s1:2" });
