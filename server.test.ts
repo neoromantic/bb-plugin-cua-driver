@@ -275,6 +275,17 @@ describe("cua-driver server", () => {
     expect(call.grants).toEqual([]);
   });
 
+  it("gives calls made outside a thread their own session", async () => {
+    const { harness, hostCalls } = await load();
+    await harness.behavior.runCli(["call", "end_session", "{}"]);
+    await harness.behavior.callAgentTool("cua_click", { pid: 4, element_token: "s1:2" });
+    const sessions = hostCalls
+      .filter((entry) => entry.method === "callTool")
+      .map((entry) => (entry.input as { session?: string }).session);
+    expect(sessions[0]).toMatch(/^bb-cli-/);
+    expect(sessions[1]).toMatch(/^bb-thr/);
+  });
+
   it("retries once with a fresh session after Cua Driver ended the old one", async () => {
     const ended: ToolCallResult = {
       content: [{ type: "text", text: "session 'bb-thr' has ended; call start_session to start it again" }],

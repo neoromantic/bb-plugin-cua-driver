@@ -449,19 +449,21 @@ export default async function plugin(bb: BbPluginApi) {
     args: Record<string, unknown>,
     options: { threadId?: string; signal?: AbortSignal },
   ): Promise<ToolCallResult> {
-    const send = (label: string | undefined) =>
+    const send = (label: string) =>
       host.call(
         "callTool",
-        { name, arguments: args, grants: grants(), ...(label === undefined ? {} : { session: label }) },
+        { name, arguments: args, grants: grants(), session: label },
         { hostId, ...(options.signal ? { signal: options.signal } : {}) },
       );
-    if (options.threadId === undefined) return send(undefined);
-    const result = await send(sessionFor(options.threadId, hostId));
+    // Outside a thread `bb cua call` has its own session too: ending the
+    // connection's unnamed one would break list_sessions for every thread.
+    const caller = options.threadId ?? "cli";
+    const result = await send(sessionFor(caller, hostId));
     if (refusalCode(result) !== "session_ended") return result;
     // The driver ended this thread's session (for example after an idle
     // disconnect); a fresh label starts a new one. Retry exactly once.
-    activeSessions.delete(options.threadId);
-    return send(sessionFor(options.threadId, hostId));
+    activeSessions.delete(caller);
+    return send(sessionFor(caller, hostId));
   }
 
   function failure(text: string): ToolCallResult {
