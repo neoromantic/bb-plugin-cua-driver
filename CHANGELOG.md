@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.2
+
+- `bb cua call` outside a thread has its own session. In 0.3.1 an `end_session`
+  from there ended the shared connection's unnamed session, after which
+  `list_sessions` was refused for every thread.
+
 ## 0.3.1
 
 - `cua_call` and `bb cua call` ignore a `session` argument. It could name, and
