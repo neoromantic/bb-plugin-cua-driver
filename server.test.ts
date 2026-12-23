@@ -100,7 +100,7 @@ describe("cua-driver server", () => {
     const { harness } = await load();
     const claude = await harness.behavior.resolveAgentConfiguration(context("claude-code"));
     expect(names(claude)).toContain("cua_get_window_state");
-    expect(names(claude)).toContain("cua_browser_click");
+    expect(names(claude)).toContain("cua_browser_cdp");
     expect(claude.skills).toEqual(["cua-computer-use"]);
     expect(claude.instructions).toMatch(/readiness .* unknown|call cua_status/i);
 
@@ -130,7 +130,7 @@ describe("cua-driver server", () => {
   it("drops tool groups when their settings are off", async () => {
     const { harness } = await load({ settings: { browserTools: false, clipboardTools: false, passthroughTools: false } });
     const tools = names(await harness.behavior.resolveAgentConfiguration(context("pi")));
-    expect(tools).not.toContain("cua_browser_click");
+    expect(tools).not.toContain("cua_browser_cdp");
     expect(tools).not.toContain("cua_clipboard_read");
     expect(tools).not.toContain("cua_call");
     expect(tools).toContain("cua_status");

@@ -39,7 +39,7 @@ sequenceDiagram
   B-->>S: hostId
   S->>H: callTool {name: click, arguments, session: bb-thr_x} (hostId)
   alt no MCP session yet
-    H->>C: spawn `cua-driver mcp`, initialize, tools/list
+    H->>C: spawn `cua-driver mcp --legacy-mcp`, initialize, tools/list
     H-->>S: signal connectionChanged {connected: true}
   end
   H->>C: tools/call click {..., session}
@@ -68,7 +68,7 @@ flowchart TD
 
 ## Process model per OS
 
-| OS | What `cua-driver mcp` does | Who owns permissions | bb daemon requirement |
+| OS | What `cua-driver mcp --legacy-mcp` does | Who owns permissions | bb daemon requirement |
 | --- | --- | --- | --- |
 | macOS | proxies to the LaunchServices-launched `CuaDriver.app` daemon over a 0600 Unix socket | `CuaDriver.app` (Accessibility, Screen Recording) | none beyond a logged-in user |
 | Windows | owns the runtime in-process | the interactive session the daemon runs in | daemon must run in an interactive session (not Session 0 / SSH) |

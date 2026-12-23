@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.3.0
+
+Requires Cua Driver 0.85, which replaced its typed browser tools.
+
+- The host starts `cua-driver mcp --legacy-mcp`. Plain `cua-driver mcp` now
+  serves a compact set that keeps the selected app and browser per connection,
+  which threads sharing one connection cannot use safely.
+- Browser pages are driven with `cua_browser_cdp`. Removed the tools Cua Driver
+  no longer has: `cua_browser_navigate`, `cua_browser_click`,
+  `cua_browser_type`, `cua_browser_pointer`, `cua_browser_dialog`,
+  `cua_browser_download`, `cua_browser_set_input_files`, and
+  `cua_get_accessibility_tree`.
+- New `cua_run_steps`: several known actions and checks in one call.
+- Tool schemas and the skill follow 0.85: `<snapshot_id>:N` element tokens,
+  `query` and `since` reads, and page scripts instead of refs.
+
 ## 0.2.0
 
 Validated live against Cua Driver 0.28.2 on macOS (see `docs/TASKS.md`, M2).

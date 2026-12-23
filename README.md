@@ -17,7 +17,7 @@ Inc. or the bb team. See [NOTICE.md](NOTICE.md) for attribution.
 
 | Surface | Details |
 | --- | --- |
-| Agent tools | 35 tools: 21 desktop (`cua_list_apps`, `cua_launch_app`, `cua_get_window_state`, `cua_get_accessibility_tree`, `cua_click`, `cua_type_text`, `cua_press_key`, `cua_hotkey`, `cua_scroll`, `cua_drag`, `cua_set_value`, `cua_invoke_menu`, `cua_verify_state`, `cua_set_window_frame`, `cua_bring_to_front`, `cua_zoom`, ...), 9 browser (including `cua_browser_download` and `cua_browser_set_input_files`), 2 clipboard, and 3 meta (`cua_call` for any upstream tool, `cua_describe`, `cua_status`). Each tool advertises Cua Driver's own input schema and forwards arguments untouched. Screenshots come back as images the model can see. |
+| Agent tools | 29 tools: 21 desktop (`cua_list_apps`, `cua_launch_app`, `cua_get_window_state`, `cua_run_steps`, `cua_click`, `cua_type_text`, `cua_press_key`, `cua_hotkey`, `cua_scroll`, `cua_drag`, `cua_set_value`, `cua_invoke_menu`, `cua_verify_state`, `cua_set_window_frame`, `cua_bring_to_front`, `cua_zoom`, ...), 3 browser (`cua_get_browser_state`, `cua_browser_prepare`, `cua_browser_cdp`), 2 clipboard, and 3 meta (`cua_call` for any upstream tool, `cua_describe`, `cua_status`). Each tool advertises Cua Driver's own input schema and forwards arguments untouched. Screenshots come back as images the model can see. |
 | Agent skill | `cua-computer-use`, adapted from the upstream Cua Driver skill: snapshot-before-action, verify-after, the escalation ladder, and the pitfalls list. |
 | Settings UI | Routing mode, per-provider overrides, an expandable setup checklist for every machine, guided install and permission actions, tool-group toggles. |
 | CLI | `bb cua status`, `bb cua policy`, `bb cua mode`, `bb cua tools`, `bb cua call`, `bb cua install`, `bb cua update`, `bb cua grant`. |
@@ -26,7 +26,7 @@ Inc. or the bb team. See [NOTICE.md](NOTICE.md) for attribution.
 ## Requirements
 
 - bb `>=0.39` with plugin SDK `>=0.4.16`.
-- **Cua Driver installed on each machine that should be driven.** The plugin
+- **Cua Driver 0.85 or newer installed on each machine that should be driven.** The plugin
   never installs it silently: either run the commands below yourself, or click
   **Install Cua Driver…** next to a machine in the plugin settings (or run
   `bb cua install --yes`), which downloads Cua's official install script and
@@ -67,7 +67,7 @@ bb plugin install .
 ## Staying current with Cua Driver
 
 Tool schemas come from Cua Driver itself. `src/upstream-schemas.generated.ts`
-is a snapshot of `tools/list` (tested against Cua Driver 0.28.2); regenerate it
+is a snapshot of `tools/list` (from Cua Driver 0.85.0); regenerate it
 after updating the driver and review the diff:
 
 ```sh
@@ -84,7 +84,7 @@ Cua's official installer, and starts it again.
 
 ## Signed-in browser profiles
 
-Cua Driver 0.28 treats any Chrome or Edge window with a real profile as a
+Cua Driver treats any Chrome or Edge window with a real profile as a
 person's signed-in profile: reading it needs the driver service started with
 `--grant existing-profile`. Turn on **Signed-in browser profiles** in the plugin
 settings to allow it. The plugin then restarts the service on macOS with that
@@ -148,18 +148,21 @@ thread turn ──▶ bb server (plugin server.ts)
                  │  cua_* tool execute(): thread → environment → hostId
                  ▼
              bb host daemon on that machine (plugin host.ts)
-                 │  spawns `cua-driver mcp` once, keeps one MCP stdio session
+                 │  spawns `cua-driver mcp --legacy-mcp` once, keeps one MCP stdio session
                  ▼
              Cua Driver runtime ──▶ desktop / browser
 ```
 
-- The host worker talks to `cua-driver mcp` over stdio using MCP JSON-RPC, so
+- The host worker talks to `cua-driver mcp --legacy-mcp` over stdio using MCP JSON-RPC, so
   the plugin ships no native binaries and works on every enrolled machine that
   has Cua Driver on `PATH`, `~/.local/bin`, `%LOCALAPPDATA%\Programs\Cua`, or
   `CUA_DRIVER_PATH`.
-- One persistent transport per machine keeps browser refs, recordings, and
+- One persistent transport per machine keeps browser bindings, recordings, and
   named sessions valid across calls. It disconnects after 10 idle minutes and
   reconnects on the next call.
+- `--legacy-mcp` is Cua Driver's name for its full tool registry. Its default
+  compact server (`apps`, `computer`, `browser`) remembers the selected app and
+  browser per connection, so threads sharing this one would steer each other.
 - The bb plugin tools are a curated, typed subset of the upstream catalog.
   `cua_call` reaches everything else with the upstream name and arguments.
 - When a thread goes idle, fails, or is archived, the plugin ends that thread's

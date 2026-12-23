@@ -33,7 +33,7 @@ Cua Driver is used.
 | FR-3 | Routing modes `prefer-native`, `cua-everywhere`, `off`; per-provider overrides `cua`, `native`, `off`, `inherit`. | done |
 | FR-4 | Default native table: `codex` has native computer use; everyone else does not. Editable per provider. | done |
 | FR-5 | Execute every tool on the host that owns the thread's environment. | done |
-| FR-6 | One persistent `cua-driver mcp` transport per machine; idle disconnect after 10 min; reconnect on demand. | done |
+| FR-6 | One persistent `cua-driver mcp --legacy-mcp` transport per machine; idle disconnect after 10 min; reconnect on demand. | done |
 | FR-7 | Unique Cua session label per active thread run, beginning with `<prefix>-<threadId>`; end it on thread idle/failed/archived/deleted and issue a fresh label when work resumes. | done |
 | FR-8 | Return screenshots as image content the model can see; append `structuredContent` (element tokens) as text. | done |
 | FR-9 | `cua_status` and the settings UI report install, version, service, and macOS permission state per machine, with fix instructions. | done |
@@ -107,12 +107,12 @@ JSON text, `structuredContent` → `structuredContent:\n<json>` text capped at
 2. `status`: `cua-driver --version`, optional `cua-driver status` (exit 0 =
    service running), and on macOS `cua-driver permissions status --json`
    parsed leniently for `accessibility` and `screen_recording` grants.
-3. `callTool` / `listTools`: spawn `cua-driver mcp`, MCP `initialize` +
+3. `callTool` / `listTools`: spawn `cua-driver mcp --legacy-mcp`, MCP `initialize` +
    `tools/list`, then `tools/call`. Retain the worker while connected; idle
    timer 10 min; lifecycle abort and `dispose` kill the child.
 4. Signal `connectionChanged` to the server on connect and close.
 
-On macOS `cua-driver mcp` proxies to `CuaDriver.app`, which owns the TCC
+On macOS `cua-driver mcp --legacy-mcp` proxies to `CuaDriver.app`, which owns the TCC
 grants. On Windows and Linux the MCP process owns the runtime directly, so
 the bb daemon must run in the interactive desktop session.
 

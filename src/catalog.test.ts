@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CATALOG, CATALOG_BY_NAME, overridableSchema, toolNamesForGroups } from "./catalog.js";
+import { CATALOG, CATALOG_BY_NAME, advertisedSchema, overridableSchema, toolNamesForGroups } from "./catalog.js";
 import { UPSTREAM_SCHEMAS } from "./upstream-schemas.generated.js";
 
 function propertyNames(schema: Record<string, unknown>): string[] {
@@ -23,12 +23,8 @@ describe("catalog", () => {
   });
 
   it("keeps the rest of a required list when the upstream tool also requires session", () => {
-    expect(UPSTREAM_SCHEMAS.browser_download?.required).toContain("session");
-    const download = CATALOG_BY_NAME.get("cua_browser_download");
-    expect(download?.inputSchema.required).toEqual(
-      expect.arrayContaining(["target_id", "tab_id", "ref", "destination_root"]),
-    );
-    expect(download?.inputSchema.required).not.toContain("session");
+    const upstream = { type: "object", properties: { pid: { type: "integer" }, session: { type: "string" } }, required: ["pid", "session"] };
+    expect(advertisedSchema(upstream)).toEqual({ type: "object", properties: { pid: { type: "integer" } }, required: ["pid"] });
   });
 
   it("validates only the plugin's own meta tools", () => {
@@ -52,9 +48,9 @@ describe("catalog", () => {
 
   it("keeps desktop tools in every group selection", () => {
     expect(toolNamesForGroups(new Set(["desktop"]))).toContain("cua_click");
-    expect(toolNamesForGroups(new Set(["desktop"]))).toContain("cua_get_accessibility_tree");
-    expect(toolNamesForGroups(new Set(["desktop"]))).not.toContain("cua_browser_click");
-    expect(toolNamesForGroups(new Set(["browser"]))).toEqual(expect.arrayContaining(["cua_browser_download", "cua_browser_set_input_files"]));
+    expect(toolNamesForGroups(new Set(["desktop"]))).toContain("cua_run_steps");
+    expect(toolNamesForGroups(new Set(["desktop"]))).not.toContain("cua_browser_cdp");
+    expect(toolNamesForGroups(new Set(["browser"]))).toEqual(["cua_get_browser_state", "cua_browser_prepare", "cua_browser_cdp"]);
     expect(toolNamesForGroups(new Set(["desktop", "meta"]))).toContain("cua_call");
   });
 

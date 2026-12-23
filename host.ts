@@ -20,7 +20,7 @@ import {
 } from "./src/contract.js";
 import { McpStdioClient, type McpChild, type McpContentPart } from "./src/mcp-client.js";
 
-export const PLUGIN_VERSION = "0.2.0";
+export const PLUGIN_VERSION = "0.3.0";
 const BINARY_CACHE_MS = 60_000;
 const PROBE_TIMEOUT_MS = 8_000;
 const GRANT_TIMEOUT_MS = 120_000;
@@ -292,7 +292,9 @@ export function createCuaHostEntry(deps: HostDependencies) {
         );
       }
       await ensureDaemonGrants(binary, grants);
-      const child = deps.spawnMcp(binary, ["mcp"]);
+      // The full registry: the default compact server keeps the selected app and
+      // browser per connection, and every thread on this machine shares this one.
+      const child = deps.spawnMcp(binary, ["mcp", "--legacy-mcp"]);
       const next = new McpStdioClient(child);
       next.onClose((reason) => {
         if (client === next) {

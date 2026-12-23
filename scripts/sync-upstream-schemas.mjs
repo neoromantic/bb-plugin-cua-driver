@@ -16,6 +16,9 @@ import { fileURLToPath } from "node:url";
 
 const DESCRIPTION_LIMIT = 200;
 const binary = process.env.CUA_DRIVER_BIN ?? "cua-driver";
+// `CUA_DRIVER_MCP_ARGS=--direct` reads a binary that is not the installed one
+// without going through the running service.
+const mcpArgs = ["--legacy-mcp", ...(process.env.CUA_DRIVER_MCP_ARGS?.split(" ") ?? [])];
 const outputPath = join(dirname(fileURLToPath(import.meta.url)), "..", "src", "upstream-schemas.generated.ts");
 
 function firstSentence(text) {
@@ -39,7 +42,7 @@ function compact(schema) {
 
 function listTools() {
   return new Promise((resolve, reject) => {
-    const child = spawn(binary, ["mcp"], { stdio: ["pipe", "pipe", "inherit"] });
+    const child = spawn(binary, ["mcp", ...mcpArgs], { stdio: ["pipe", "pipe", "inherit"] });
     const pending = new Map();
     let nextId = 1;
     const send = (method, params) =>
