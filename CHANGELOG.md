@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.4.0
+
+Requires Cua Driver 0.86, which merged several desktop tools into others.
+
+- Removed the tools Cua Driver no longer has. Use instead:
+  - `cua_double_click`: `cua_click` with `count: 2`
+  - `cua_right_click`: `cua_click` with `button: "right"`
+  - `cua_hotkey`: `cua_press_key` with `modifiers`
+  - `cua_get_screen_size`: `cua_get_desktop_state` with `metadata_only: "display"`
+  - `cua_zoom`: `cua_get_window_state` with `max_image_dimension: 0`
+- Through `cua_call`, `page` is gone (use `cua_browser_cdp`), and one
+  `set_agent_cursor` replaces the four cursor tools.
+- Installs with Bun and type-checks with TypeScript 7.
+
 ## 0.3.2
 
 - `bb cua call` outside a thread has its own session. In 0.3.1 an `end_session`

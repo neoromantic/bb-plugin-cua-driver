@@ -17,7 +17,7 @@ Inc. or the bb team. See [NOTICE.md](NOTICE.md) for attribution.
 
 | Surface | Details |
 | --- | --- |
-| Agent tools | 29 tools: 21 desktop (`cua_list_apps`, `cua_launch_app`, `cua_get_window_state`, `cua_run_steps`, `cua_click`, `cua_type_text`, `cua_press_key`, `cua_hotkey`, `cua_scroll`, `cua_drag`, `cua_set_value`, `cua_invoke_menu`, `cua_verify_state`, `cua_set_window_frame`, `cua_bring_to_front`, `cua_zoom`, ...), 3 browser (`cua_get_browser_state`, `cua_browser_prepare`, `cua_browser_cdp`), 2 clipboard, and 3 meta (`cua_call` for any upstream tool, `cua_describe`, `cua_status`). Each tool advertises Cua Driver's own input schema and forwards arguments untouched. Screenshots come back as images the model can see. |
+| Agent tools | 24 tools: 16 desktop (`cua_list_apps`, `cua_launch_app`, `cua_get_window_state`, `cua_run_steps`, `cua_click`, `cua_type_text`, `cua_press_key`, `cua_scroll`, `cua_drag`, `cua_set_value`, `cua_invoke_menu`, `cua_verify_state`, `cua_set_window_frame`, `cua_bring_to_front`, ...), 3 browser (`cua_get_browser_state`, `cua_browser_prepare`, `cua_browser_cdp`), 2 clipboard, and 3 meta (`cua_call` for any upstream tool, `cua_describe`, `cua_status`). Each tool advertises Cua Driver's own input schema and forwards arguments untouched. Screenshots come back as images the model can see. |
 | Agent skill | `cua-computer-use`, adapted from the upstream Cua Driver skill: snapshot-before-action, verify-after, the escalation ladder, and the pitfalls list. |
 | Settings UI | Routing mode, per-provider overrides, an expandable setup checklist for every machine, guided install and permission actions, tool-group toggles. |
 | CLI | `bb cua status`, `bb cua policy`, `bb cua mode`, `bb cua tools`, `bb cua call`, `bb cua install`, `bb cua update`, `bb cua grant`. |
@@ -26,7 +26,7 @@ Inc. or the bb team. See [NOTICE.md](NOTICE.md) for attribution.
 ## Requirements
 
 - bb `>=0.39` with plugin SDK `>=0.4.16`.
-- **Cua Driver 0.85 or newer installed on each machine that should be driven.** The plugin
+- **Cua Driver 0.86 or newer installed on each machine that should be driven.** The plugin
   never installs it silently: either run the commands below yourself, or click
   **Install Cua Driver…** next to a machine in the plugin settings (or run
   `bb cua install --yes`), which downloads Cua's official install script and
@@ -67,7 +67,7 @@ bb plugin install .
 ## Staying current with Cua Driver
 
 Tool schemas come from Cua Driver itself. `src/upstream-schemas.generated.ts`
-is a snapshot of `tools/list` (from Cua Driver 0.85.0); regenerate it
+is a snapshot of `tools/list` (from Cua Driver 0.86.0); regenerate it
 after updating the driver and review the diff:
 
 ```sh
@@ -137,7 +137,7 @@ bridge; the plugin does not enable or configure it.
 | --- | --- | --- |
 | Browser tools | on | Expose `cua_get_browser_state`, `cua_browser_*`. |
 | Clipboard tools | on | Expose `cua_clipboard_read` / `cua_clipboard_write`. |
-| Passthrough tools | on | Expose `cua_call` and `cua_describe` for the long tail (recording, cursor themes, sessions, `page`). |
+| Passthrough tools | on | Expose `cua_call` and `cua_describe` for the long tail (recording, agent cursor, sessions). |
 | Session label prefix | `bb` | Each active thread run gets a unique label beginning with `<prefix>-<threadId>`; the label shows in the agent cursor badge. |
 
 ## How it works
