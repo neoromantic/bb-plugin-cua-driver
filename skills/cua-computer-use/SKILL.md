@@ -59,8 +59,16 @@ cua_run_steps {pid, window_id, steps:[
 
 A newline in typed text can submit a form, and Tab moves focus.
 
-Pass `pid` on keyboard tools (`cua_press_key`, `cua_hotkey`,
-`cua_type_text`) so input reaches that process without changing focus.
+One tool covers each kind of input:
+
+- Double-click: `cua_click {..., count:2}`. Context menu: `button:"right"`.
+  Hover: `button:"none"`.
+- Shortcut: `cua_press_key {pid, window_id, key:"s", modifiers:["cmd"]}`.
+- Small text: read the tree, or take a new `cua_get_window_state` with
+  `max_image_dimension: 0` for native resolution.
+
+Pass `pid` on keyboard tools (`cua_press_key`, `cua_type_text`) so input
+reaches that process without changing focus.
 
 ## Browser pages (Chrome, Edge, Electron)
 
@@ -104,8 +112,8 @@ cua_browser_cdp {target_id, tab_id, method:"Runtime.evaluate",
 - Sessions are managed for you: every call in this thread shares one Cua
   session, renewed automatically if the driver ended it. A `session` argument
   is ignored.
-- Long tail tools (recording, cursor themes, sessions, `page`) are reachable
-  through `cua_call {tool, arguments}`; read the schema with `cua_describe`.
+- Long tail tools (recording, agent cursor, sessions) are reachable through
+  `cua_call {tool, arguments}`; read the schema with `cua_describe`.
 
 ## Things to avoid
 

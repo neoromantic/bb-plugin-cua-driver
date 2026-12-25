@@ -255,7 +255,7 @@ export default async function plugin(bb: BbPluginApi) {
     passthroughTools: {
       type: "boolean",
       label: "Passthrough tools",
-      description: "Expose cua_call and cua_describe so agents can reach every upstream tool, including recording and cursor themes.",
+      description: "Expose cua_call and cua_describe so agents can reach every upstream tool, including recording and the agent cursor.",
       default: true,
     },
     signedInBrowserProfiles: {
