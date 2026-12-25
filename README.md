@@ -60,7 +60,7 @@ bb plugin install git:https://github.com/juanbermudez/bb-plugin-cua-driver.git@^
 From a checkout:
 
 ```sh
-npm install
+bun install
 bb plugin install .
 ```
 
@@ -71,7 +71,7 @@ is a snapshot of `tools/list` (from Cua Driver 0.85.0); regenerate it
 after updating the driver and review the diff:
 
 ```sh
-npm run sync:schemas
+bun run sync:schemas
 ```
 
 Arguments are forwarded untouched, so a newer driver's parameters work before
@@ -215,10 +215,10 @@ normalized into the same guided recovery instead of inviting blind retries.
 ## Development
 
 ```sh
-npm install            # add --ignore-scripts if better-sqlite3 fails to build, then: PYTHON=/usr/bin/python3 npm rebuild better-sqlite3
-npm run typecheck
-npm test
-npm run build          # bb plugin build → dist/
+bun install
+bun run typecheck
+bun run test
+bun run build          # bb plugin build → dist/
 bb plugin install .    # then `bb plugin dev` for the rebuild-on-save loop
 ```
 

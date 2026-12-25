@@ -5,7 +5,7 @@
  * agent tool → server → host RPC → `cua-driver mcp --legacy-mcp` → the daemon.
  *
  * Skipped unless CUA_LIVE=1. They drive real apps in the background:
- *   CUA_LIVE=1 npx vitest run live.test.ts
+ *   CUA_LIVE=1 bunx vitest run live.test.ts
  * The browser check opens its own Chrome with a throwaway profile.
  */
 import { mkdtempSync } from "node:fs";

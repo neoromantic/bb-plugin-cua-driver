@@ -26,14 +26,14 @@ Legend: ✅ done in this repo · ⏳ needs a live machine with Cua Driver · ☐
 - ✅ `app.tsx` settings section + test.
 - ✅ `skills/cua-computer-use/SKILL.md`.
 - ✅ Manifest, icon, LICENSE, NOTICE, README, CONTRIBUTING, CHANGELOG, CI.
-- ✅ `npm run check` green; `bb plugin build` emits server/app/host artifacts.
+- ✅ `bun run check` green; `bb plugin build` emits server/app/host artifacts.
 - ✅ Opt-in installer (`install` / `installState` host RPCs, `installChanged`
   signal, two-step confirm in the UI, `bb cua install --yes`) and macOS
   `grantPermissions` (`bb cua grant`) + tests.
 
 ## M2 — Live validation (partly ✅, against Cua Driver 0.28.2 on macOS 26)
 
-`live.test.ts` (`npm run test:live`) runs the plugin's own server code in the
+`live.test.ts` (`bun run test:live`) runs the plugin's own server code in the
 SDK's fake bb host wired to its real host entry, so each call takes the path a
 thread's would: agent tool → server → host RPC → `cua-driver mcp` → daemon.
 
