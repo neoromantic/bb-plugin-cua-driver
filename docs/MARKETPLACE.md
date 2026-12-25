@@ -33,7 +33,7 @@ multi-machine, providers
 
 1. Create the public repo `juanbermudez/bb-plugin-cua-driver`, push `main`.
 2. Set `package.json` version `0.1.0`, `CHANGELOG.md` dated, run
-   `npm run check`, commit.
+   `bun run check`, commit.
 3. Annotated tag and push:
    ```sh
    git tag -a v0.1.0 -m "Release v0.1.0"

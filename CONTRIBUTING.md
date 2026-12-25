@@ -6,7 +6,7 @@ Thanks for helping. This plugin follows bb's community conventions.
 
 - Open an issue first for features and UI changes; bug fixes can go straight
   to a PR.
-- Run `npm run check` (typecheck, tests, `bb plugin build`). CI runs the same.
+- Run `bun run check` (typecheck, tests, `bb plugin build`). CI runs the same.
 - Keep pure logic in `src/` and unit-test it. Server and host behavior is
   tested with `@get-bb/plugin-sdk/testing`; do not mock the fake host's
   storage.

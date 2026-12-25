@@ -76,7 +76,7 @@ function tool(
 ): CatalogEntry {
   const schema = UPSTREAM_SCHEMAS[upstream];
   if (schema === undefined) {
-    throw new Error(`No bundled Cua Driver schema for ${upstream}; run npm run sync:schemas.`);
+    throw new Error(`No bundled Cua Driver schema for ${upstream}; run bun run sync:schemas.`);
   }
   return {
     name: `cua_${upstream}`,

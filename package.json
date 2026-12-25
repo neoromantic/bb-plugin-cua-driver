@@ -42,7 +42,7 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "sonner": "^2.0.8",
-    "typescript": "^5.7.0",
+    "typescript": "7.0.2",
     "vitest": "^4.0.0"
   },
   "description": "Computer use for bb agents, powered by Cua Driver: background desktop and browser control on the thread's machine, with per-provider routing.",
@@ -59,12 +59,13 @@
     "desktop-automation",
     "mcp"
   ],
+  "packageManager": "bun@1.5.0",
   "scripts": {
     "build": "bb plugin build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "check": "npm run typecheck && npm run test && npm run build",
-    "sync:schemas": "node scripts/sync-upstream-schemas.mjs",
+    "check": "bun run typecheck && bun run test && bun run build",
+    "sync:schemas": "bun scripts/sync-upstream-schemas.mjs",
     "test:live": "CUA_LIVE=1 vitest run live.test.ts"
   }
 }

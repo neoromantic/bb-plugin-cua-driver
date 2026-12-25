@@ -2,7 +2,7 @@
 /**
  * Regenerates src/upstream-schemas.generated.ts from the cua-driver installed on
  * this machine, by asking its MCP server for tools/list. Run after updating
- * cua-driver (`npm run sync:schemas`), then review the diff: it is the exact
+ * cua-driver (`bun run sync:schemas`), then review the diff: it is the exact
  * change in what agents will be able to send.
  *
  * Property descriptions are cut to their first sentence: every schema is in
