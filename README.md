@@ -1,5 +1,11 @@
 # Computer Use for bb
 
+> [!IMPORTANT]
+> This fork is archived. It continues as [Hands](https://github.com/neoromantic/bb-plugin-hands),
+> with the same `cua_*` tools and setting names. To switch, note your settings and run
+> `bb plugin remove cua-driver`, because removing a plugin deletes its settings. Then run
+> `bb plugin install hands@bb-community`.
+
 Computer use for [bb](https://getbb.app) agents, powered by
 [Cua Driver](https://cua.ai/docs) from Cua AI, Inc.
 
